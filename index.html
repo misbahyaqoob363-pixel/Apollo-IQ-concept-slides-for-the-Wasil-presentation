@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08776c">
+  <title>Wasil Welfare Trust | Today and Unified Impact</title>
+  <style>
+:root {
+  color-scheme: light;
+  --navy: #0b2342;
+  --emerald: #08776c;
+  --emerald-dark: #005a54;
+  --teal: #2c988e;
+  --mint: #e5f5f2;
+  --paper: #f6f9fb;
+  --muted: #354d66;
+  --rule: #d7e4e9;
+  --font: "Noto Sans", "Segoe UI", Arial, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: #10282e; color: var(--navy); }
+button, input, select { font: inherit; }
+h1, h2, h3, p { margin: 0; }
+.symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.viewport { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; background: #10282e; }
+.fit { position: relative; }
+.deck { position: absolute; width: 1920px; height: 1080px; transform-origin: top left; overflow: hidden; background: var(--paper); }
+.slide {
+  position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--paper);
+  opacity: 0; visibility: hidden; transform: translateX(12px);
+  transition: opacity .25s ease, transform .3s ease, visibility .3s;
+}
+.slide.is-active { opacity: 1; visibility: visible; transform: translateX(0); z-index: 1; }
+
+.geometry { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.geometry span { position: absolute; display: block; }
+.plane { inset: 0; background: #f0f5f8; clip-path: polygon(39% 0, 100% 0, 100% 100%, 4% 100%); }
+.top-fold { top: 0; right: 0; width: 264px; height: 282px; background: #d6eeeb; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.top-fold::before, .top-fold::after, .base-fold::before, .base-fold::after {
+  content: ""; position: absolute; inset: 0;
+}
+.top-fold::before { background: #9bd6d0; clip-path: polygon(0 0, 100% 0, 100% 71%); }
+.top-fold::after { background: var(--emerald-dark); clip-path: polygon(56% 0, 100% 0, 100% 45%); }
+.base-fold { bottom: 0; right: 0; width: 252px; height: 244px; background: #cfeae6; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+.base-fold::before { background: var(--teal); clip-path: polygon(29% 100%, 100% 0, 100% 100%); }
+.base-fold::after { background: var(--emerald); clip-path: polygon(56% 100%, 100% 35%, 100% 100%); }
+.wave { bottom: -181px; left: 142px; width: 470px; height: 292px; border-radius: 55% 45% 0 0; background: #d9efed; transform: rotate(12deg); }
+.wave::after { content: ""; position: absolute; top: 19px; right: -12px; width: 150px; height: 112px; background: #7bc4bf; clip-path: polygon(47% 0, 100% 63%, 38% 100%, 0 54%); }
+.overview .wave { bottom: -236px; left: -108px; transform: rotate(16deg); }
+.overview .wave::after { display: none; }
+.overview .base-fold { right: auto; left: 0; width: 205px; height: 169px; transform: scaleX(-1); }
+.dot-field {
+  bottom: 86px; left: 74px; width: 93px; height: 70px;
+  background-image: radial-gradient(circle, #57a9a2 2px, transparent 2.3px);
+  background-size: 18px 17px;
+}
+
+.brand {
+  position: absolute; top: 92px; left: 74px; display: grid; gap: 5px;
+  border-left: 7px solid var(--emerald); padding-left: 14px; line-height: 1;
+}
+.brand strong { font-size: 39px; font-weight: 840; letter-spacing: -.025em; color: var(--emerald); }
+.brand small { font-size: 16px; font-weight: 770; letter-spacing: .045em; text-transform: uppercase; }
+.composition {
+  position: absolute; inset: 110px 113px 130px 74px;
+  display: grid; grid-template-columns: minmax(0, 32fr) minmax(0, 68fr); gap: 28px;
+}
+.overview .composition { grid-template-columns: minmax(0, 28fr) minmax(0, 72fr); right: 102px; }
+.intro { min-width: 0; align-self: start; margin-top: 197px; }
+.overview .intro { margin-top: 161px; }
+.intro h1, .intro h2 { font-size: 82px; font-weight: 780; line-height: 1.01; letter-spacing: -.064em; }
+.intro h1 span, .intro h2 span { display: block; }
+.intro .emphasis { color: var(--emerald); }
+.intro h1::after, .intro h2::after { content: ""; display: block; width: 93px; height: 4px; background: var(--emerald); margin-top: 30px; }
+.intro .description { margin-top: 28px; max-width: 437px; font-size: 27px; line-height: 1.3; color: var(--navy); letter-spacing: -.018em; }
+.overview .intro h2 { font-size: 66px; line-height: 1.04; }
+.overview .intro h2 .emphasis { font-size: 54px; margin-top: 7px; }
+.overview .intro h2::after { width: 89px; margin-top: 27px; }
+.overview .intro .description { font-size: 26px; margin-top: 25px; max-width: 397px; }
+.report-period {
+  display: flex; align-items: center; gap: 9px; width: max-content; max-width: 100%;
+  margin-top: 28px; padding: 9px 13px; border-radius: 999px;
+  background: #e6eff1; color: var(--navy); font-size: 17px; font-weight: 720;
+}
+.report-period .icon { width: 24px; height: 24px; color: var(--emerald); }
+.report-period select {
+  width: 162px; padding: 5px 6px; border: 1px solid #b4d1d0; border-radius: 5px;
+  background: #f8fcfc; color: var(--navy); font-size: 15px; cursor: pointer;
+}
+.concept-note { margin-top: 17px; max-width: 400px; font-size: 16px; line-height: 1.35; color: var(--muted); }
+
+.cards {
+  display: grid; align-self: start; grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 350px); gap: 20px;
+}
+.dashboard { grid-template-rows: repeat(2, 330px); gap: 18px; margin-top: 17px; }
+.card {
+  min-width: 0; position: relative; overflow: hidden; background: #fff;
+  border: 1px solid #edf3f4; border-radius: 21px; box-shadow: 0 9px 20px #153d4e13, 0 2px 6px #153d4e08;
+}
+.card::after { content: ""; position: absolute; width: 91px; height: 3px; background: var(--teal); }
+.initiative { padding: 28px 27px; }
+.initiative::after { left: 28px; bottom: 0; border-radius: 4px 4px 0 0; }
+.icon-badge { display: grid; place-items: center; flex: none; width: 86px; height: 86px; border-radius: 50%; background: var(--mint); color: var(--emerald); }
+.icon-badge .icon { width: 54px; height: 54px; stroke-width: 1.45; }
+.initiative h3 { margin-top: 19px; font-size: 26px; line-height: 1.15; font-weight: 765; letter-spacing: -.032em; }
+.initiative p { margin-top: 15px; max-width: 296px; font-size: 23px; line-height: 1.29; color: var(--muted); letter-spacing: -.016em; }
+.dashboard-card { display: grid; grid-template-rows: 106px 1fr; padding: 0 10px 26px; border-radius: 20px; }
+.dashboard-card::after { top: 0; left: 12px; border-radius: 0 0 4px 4px; }
+.dashboard-card header {
+  display: flex; gap: 12px; align-items: center;
+  padding: 0 6px; border-bottom: 1px solid #e2edef;
+}
+.dashboard-card header .icon-badge { width: 57px; height: 57px; }
+.dashboard-card header .icon { width: 38px; height: 38px; }
+.dashboard-card h3 { font-size: 21px; line-height: 1.18; font-weight: 760; letter-spacing: -.028em; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; }
+.metric {
+  display: grid; grid-template-rows: 29px 43px 34px; row-gap: 9px;
+  min-width: 0; padding: 0 2px; text-align: center;
+}
+.metric + .metric { border-left: 1px solid var(--rule); }
+.metric .icon { width: 29px; height: 29px; margin: 0 auto; color: var(--emerald); }
+.metric-name { display: block; padding-top: 3px; font-size: 14px; font-weight: 750; line-height: 1.12; }
+.metric-name small { display: block; margin-top: 3px; font-size: 10px; font-weight: 680; color: var(--muted); }
+.metric input {
+  width: 100%; min-width: 0; padding: 3px 1px; border: 1px solid #dbebe9; border-radius: 5px;
+  background: #f5faf9; color: var(--navy); font-size: 15px; font-weight: 670;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.metric input::placeholder { color: var(--muted); opacity: 1; font-size: 10.6px; font-weight: 610; letter-spacing: -.035em; }
+input:focus-visible, select:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; background: #fff; }
+.metric input:hover { border-color: #8fbdb8; }
+
+.controls {
+  position: absolute; right: 90px; bottom: 45px; z-index: 2;
+  display: flex; gap: 17px; align-items: center;
+}
+.controls::before {
+  content: ""; position: absolute; right: calc(100% + 27px); top: 50%;
+  width: 1052px; height: 1px; background: #c8d9e2;
+}
+.counter { min-width: 44px; color: var(--navy); font-size: 17px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.controls button {
+  width: 47px; height: 47px; display: grid; place-items: center; cursor: pointer;
+  background: #f8fcfc; color: var(--navy); border: 1px solid #94b3b9; border-radius: 50%;
+}
+.controls button.primary:not(:disabled) { color: #fff; background: var(--emerald); border-color: var(--emerald); }
+.controls button:hover:not(:disabled) { box-shadow: 0 0 0 2px #add8d3; }
+.controls button:disabled { opacity: .45; cursor: default; }
+.controls button:focus-visible { outline: 3px solid var(--emerald); outline-offset: 4px; }
+.controls .icon { width: 23px; height: 23px; }
+.controls #fullscreen { margin-left: 8px; border-color: transparent; background: transparent; }
+.progress { position: absolute; left: 314px; right: 90px; bottom: 0; height: 3px; background: #e1eeed; z-index: 2; }
+.progress span { display: block; height: 100%; width: 50%; background: var(--teal); transition: width .28s ease; }
+.is-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .controls { bottom: 28px; gap: 19px; }
+  .controls button { width: 70px; height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, .progress span { transition: none; }
+}
+@page { size: 16in 9in; margin: 0; }
+@media print {
+  html, body, .viewport { background: #fff; }
+  .viewport, .fit, .deck { display: block; position: static; width: auto !important; height: auto !important; transform: none !important; overflow: visible; }
+  .slide { position: relative; inset: auto; opacity: 1; visibility: visible; transform: none; width: 1920px; height: 1080px; zoom: .8; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .slide + .slide { break-before: page; }
+  .controls, .progress, .is-sr-only { display: none; }
+}
+</style>
+
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 4.1 13.4a5.6 5.6 0 0 1-.4-7.9 5.4 5.4 0 0 1 7.8.1l.5.5.5-.5a5.4 5.4 0 0 1 7.8-.1 5.6 5.6 0 0 1-.4 7.9L12 21Z"/><path d="M2.5 11h5l1.6-3.1 2.8 6.3 1.8-3.2h7.8"/></symbol>
+    <symbol id="i-sew" viewBox="0 0 24 24"><path d="M3 5h15a2 2 0 0 1 2 2v11H3m0-13v7h5l1-3h5v6H8m-4-3v3m4 0v3m13-11h1v5h-2M3 18H2v3h20v-3h-2M14 5V3m3 0v2"/><circle cx="17.1" cy="8.2" r=".65"/></symbol>
+    <symbol id="i-family" viewBox="0 0 24 24"><circle cx="7" cy="6.5" r="2.5"/><circle cx="16.8" cy="5" r="2.7"/><circle cx="11.8" cy="12.5" r="2.1"/><path d="M2.1 19.5v-4.1A4.7 4.7 0 0 1 7 10.6m10.2-.9a4.7 4.7 0 0 1 4.7 4.9v4.8m-14.6 1.7v-1.9a4.5 4.5 0 0 1 9 0v1.9Z"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="8" cy="8" rx="5" ry="2.5"/><path d="M3 8v9c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V8M3 11c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5m-10 3c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5"/><ellipse cx="17" cy="4.7" rx="4.4" ry="2.2"/><path d="M21.4 4.7v11c0 1.2-2 2.2-4.4 2.2-.6 0-1.2-.1-1.7-.2m6.1-9.4c0 1.3-2 2.3-4.4 2.3h-1.2m5.6 1.4c0 1.2-2 2.2-4.4 2.2h-1.2"/></symbol>
+    <symbol id="i-care" viewBox="0 0 24 24"><path d="M12 12 7.7 7.8a2.9 2.9 0 0 1 4.3-3.7 2.9 2.9 0 0 1 4.3 3.7L12 12ZM4.2 11l-.6-2a1.3 1.3 0 0 0-2.5.5l.5 5.1a4 4 0 0 0 1.3 2.5l3 2.9v1.2h3.9v-4.1c0-.9-.3-1.7-1-2.2L5.5 12a1.4 1.4 0 0 0-2 .2l2.4 3m14-4.2.6-2a1.3 1.3 0 0 1 2.5.5l-.5 5.1a4 4 0 0 1-1.3 2.5l-3 2.9v1.2h-4v-4.1c0-.9.4-1.7 1.1-2.2l3.3-2.9a1.4 1.4 0 0 1 2 .2l-2.4 3"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20v-2a6.5 6.5 0 1 1 13 0v2Z"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M3 9l4-5h10l4 5-9 11-9-11Zm0 0h18M9 4 7.5 9l4.5 11m3-16 1.5 5L12 20"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 0 12-4 2 4m3 5h-5a2.5 2.5 0 1 0 0 5h5m-4.8-2.5h.1"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4m-8 7h2m4 0h2m-8 3h2"/></symbol>
+    <symbol id="i-wihas" viewBox="0 0 24 24"><path d="M2 8.5 12 4l10 4.5L12 13 2 8.5Zm4 2v5.8c3 2.7 9 2.7 12 0v-5.8M22 9v6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 8h4V4m12 4h-4V4M8 20v-4H4m12 4v-4h4"/></symbol>
+  </svg>
+  <main class="viewport" id="viewport" aria-label="Wasil Welfare Trust presentation">
+    <div class="fit" id="fit">
+      <div class="deck" id="deck">
+        <section class="slide today is-active" aria-labelledby="today-title">
+          <div class="geometry" aria-hidden="true"><span class="plane"></span><span class="top-fold"></span><span class="wave"></span><span class="base-fold"></span><span class="dot-field"></span></div>
+          <div class="brand"><strong>WASIL</strong><small>Welfare Trust</small></div>
+          <div class="composition">
+            <header class="intro">
+
+              <h1 id="today-title"><span>Six Initiatives.</span> <span class="emphasis">One Mission.</span></h1>
+              <p class="description">Across healthcare, education, skills development and community support, Wasil delivers impact through multiple initiatives.</p>
+            </header>
+            <div class="cards" id="initiative-cards" aria-label="Six Wasil Welfare Trust initiatives"></div>
+          </div>
+        </section>
+        <section class="slide overview" aria-labelledby="overview-title" inert aria-hidden="true">
+          <div class="geometry" aria-hidden="true"><span class="plane"></span><span class="top-fold"></span><span class="wave"></span><span class="base-fold"></span></div>
+          <div class="brand"><strong>WASIL</strong><small>Welfare Trust</small></div>
+          <div class="composition">
+            <header class="intro">
+
+              <h2 id="overview-title"><span>One Overview.</span> <span>Every Initiative.</span> <span class="emphasis">Measurable Impact.</span></h2>
+              <p class="description">A unified overview of people served, value delivered and financial activity across all initiatives.</p>
+              <label class="report-period">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+                <span>Reporting Period:</span>
+                <select id="reporting-period" aria-label="Reporting Period"><option value="">[Select Period]</option></select>
+              </label>
+              <p class="concept-note">Proposed reporting dashboard. Figures pending verification.</p>
+              <p class="concept-note" id="storage-status" role="status" hidden>This browser could not save entries locally.</p>
+            </header>
+            <div class="cards dashboard" id="dashboard-cards" aria-label="Impact reporting fields for six initiatives"></div>
+          </div>
+        </section>
+        <nav class="controls" aria-label="Slide controls">
+          <button id="previous" type="button" title="Previous slide (←)" aria-label="Previous slide" disabled><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+          <span class="counter" id="counter" aria-hidden="true">1 / 2</span>
+          <button id="next" class="primary" type="button" title="Next slide (→)" aria-label="Next slide"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+          <button id="fullscreen" type="button" title="Fullscreen (F)" aria-label="Enter fullscreen" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg></button>
+        </nav>
+        <div class="progress" id="progress" role="progressbar" aria-label="Slide progress" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" aria-valuetext="Slide 1 of 2"><span></span></div>
+        <span id="announcement" class="is-sr-only" aria-live="polite"></span>
+      </div>
+    </div>
+  </main>
+<script>
+const initiatives = [
+  { id: 'healthcare', icon: 'heart', name: 'Accessible Healthcare', description: 'Quality healthcare for all.' },
+  { id: 'wihas', icon: 'wihas', name: 'WIHAS — Wasil Institute of Health & Allied Sciences', description: 'Building healthcare professionals.' },
+  { id: 'harmain', icon: 'family', name: 'Harmain Special Children School', description: 'Inclusive education for special children.' },
+  { id: 'vocational', icon: 'sew', name: 'Vocational Training — Zainab Handicraft School', description: 'Skills development and opportunities.' },
+  { id: 'microfinance', icon: 'coins', name: 'Micro Finance', description: 'Financial support for greater independence.' },
+  { id: 'community', icon: 'care', name: 'Community Services', description: 'Support for stronger communities.' }
+];
+
+const metrics = [
+  { id: 'people', name: 'People Served', icon: 'person' },
+  { id: 'value', name: 'Value Delivered', icon: 'gem', currency: true },
+  { id: 'money-in', name: 'Money In', icon: 'coins', currency: true },
+  { id: 'money-out', name: 'Money Out', icon: 'wallet', currency: true }
+];
+
+const lineIcon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+document.querySelector('#initiative-cards').innerHTML = initiatives.map((initiative) => `
+  <article class="card initiative">
+    <span class="icon-badge">${lineIcon(initiative.icon)}</span>
+    <h3>${initiative.name}</h3>
+    <p>${initiative.description}</p>
+  </article>
+`).join('');
+
+document.querySelector('#dashboard-cards').innerHTML = initiatives.map((initiative) => `
+  <article class="card dashboard-card" aria-labelledby="heading-${initiative.id}">
+    <header>
+      <span class="icon-badge">${lineIcon(initiative.icon)}</span>
+      <h3 id="heading-${initiative.id}">${initiative.name}</h3>
+    </header>
+    <div class="metrics">
+      ${metrics.map((metric) => `
+        <label class="metric">
+          ${lineIcon(metric.icon)}
+          <span class="metric-name">${metric.name}${metric.currency ? '<small>(PKR)</small>' : ''}</span>
+          <input type="text" autocomplete="off" data-field="${initiative.id}.${metric.id}" inputmode="${metric.currency ? 'decimal' : 'numeric'}"
+            placeholder="${metric.currency ? '[Enter PKR Value]' : '[Enter Number]'}"
+            aria-label="${initiative.name} — ${metric.name}${metric.currency ? ' (PKR)' : ''}">
+        </label>
+      `).join('')}
+    </div>
+  </article>
+`).join('');
+
+
+const periodSelector = document.querySelector('#reporting-period');
+const metricInputs = [...document.querySelectorAll('.metric input')];
+const storageKey = 'wasil-impact-dashboard-v1';
+
+const years = document.createElement('optgroup');
+years.label = 'Calendar years';
+const quarters = document.createElement('optgroup');
+quarters.label = 'Calendar quarters';
+const latestYear = new Date().getFullYear() + 1;
+for (let year = latestYear; year >= 2020; year--) {
+  years.append(new Option(String(year), String(year)));
+  for (let quarter = 4; quarter >= 1; quarter--) {
+    quarters.append(new Option(`Q${quarter} ${year}`, `${year}-Q${quarter}`));
+  }
+}
+periodSelector.append(years, quarters);
+
+let saved;
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey));
+} catch {
+  saved = null;
+}
+const entries = saved?.entries && typeof saved.entries === 'object' ? saved.entries : {};
+periodSelector.value = saved?.period ?? '';
+if (periodSelector.selectedIndex < 0) periodSelector.value = '';
+
+function saveReportingData() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ period: periodSelector.value, entries }));
+  } catch {
+    document.querySelector('#storage-status').hidden = false;
+  }
+}
+
+function showPeriod() {
+  const values = entries[periodSelector.value];
+  for (const input of metricInputs) {
+    input.value = typeof values?.[input.dataset.field] === 'string' ? values[input.dataset.field] : '';
+  }
+}
+
+periodSelector.addEventListener('change', () => {
+  showPeriod();
+  saveReportingData();
+});
+
+document.querySelector('#dashboard-cards').addEventListener('input', (event) => {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement)) return;
+  const key = periodSelector.value;
+  entries[key] = { ...entries[key], [input.dataset.field]: input.value };
+  saveReportingData();
+});
+
+showPeriod();
+
+const viewport = document.querySelector('#viewport');
+const fit = document.querySelector('#fit');
+const deck = document.querySelector('#deck');
+const slides = [...document.querySelectorAll('.slide')];
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const fullscreen = document.querySelector('#fullscreen');
+const progress = document.querySelector('#progress');
+const counter = document.querySelector('#counter');
+const announcement = document.querySelector('#announcement');
+let current = 0;
+
+function fitDeck() {
+  const scale = Math.min(viewport.clientWidth / 1920, viewport.clientHeight / 1080);
+  fit.style.width = `${1920 * scale}px`;
+  fit.style.height = `${1080 * scale}px`;
+  deck.style.transform = `scale(${scale})`;
+}
+
+function goTo(index) {
+  if (index < 0 || index >= slides.length || index === current) return;
+  current = index;
+  slides.forEach((slide, position) => {
+    const active = position === current;
+    slide.classList.toggle('is-active', active);
+    slide.inert = !active;
+    slide.setAttribute('aria-hidden', String(!active));
+  });
+
+  const number = current + 1;
+  const status = `Slide ${number} of ${slides.length}`;
+  counter.textContent = `${number} / ${slides.length}`;
+  progress.setAttribute('aria-valuenow', number);
+  progress.setAttribute('aria-valuetext', status);
+  progress.firstElementChild.style.width = `${number / slides.length * 100}%`;
+  announcement.textContent = `${status}. ${slides[current].querySelector('h1, h2').textContent}.`;
+
+  const moveToPrevious = document.activeElement === next && number === slides.length;
+  const moveToNext = document.activeElement === previous && current === 0;
+  previous.disabled = current === 0;
+  next.disabled = number === slides.length;
+  if (moveToPrevious) previous.focus();
+  if (moveToNext) next.focus();
+}
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await viewport.requestFullscreen();
+  } catch {
+    announcement.textContent = 'Fullscreen is unavailable in this browser window.';
+  }
+}
+
+previous.addEventListener('click', () => goTo(current - 1));
+next.addEventListener('click', () => goTo(current + 1));
+fullscreen.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', () => {
+  const active = Boolean(document.fullscreenElement);
+  const label = active ? 'Exit fullscreen' : 'Enter fullscreen';
+  fullscreen.setAttribute('aria-pressed', String(active));
+  fullscreen.setAttribute('aria-label', label);
+  fullscreen.title = `${label} (F)`;
+  fullscreen.querySelector('use').setAttribute('href', active ? '#i-exit' : '#i-full');
+  fitDeck();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input, select')) return;
+  switch (event.key.toLowerCase()) {
+    case 'arrowleft': event.preventDefault(); goTo(current - 1); break;
+    case 'arrowright': event.preventDefault(); goTo(current + 1); break;
+    case 'f': if (!event.repeat) toggleFullscreen(); break;
+  }
+});
+fitDeck();
+new ResizeObserver(fitDeck).observe(viewport);
+</script>
+</body>
+</html>
